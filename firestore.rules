@@ -1,0 +1,150 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Helper functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+    
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    // Users collection
+    match /users/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
+      allow update: if isOwner(userId) && request.resource.data.uid == userId;
+      
+      // Workspaces subcollection
+      match /workspaces/{workspaceId} {
+        allow read, write: if isOwner(userId);
+      }
+    }
+
+    // Credit Wallets (Read-only for users, written by Admin SDK/Cloud Functions)
+    match /creditWallets/{userId} {
+      allow read: if isOwner(userId);
+      allow write: if false; // Only server can write
+    }
+
+    // Credit Transactions (Read-only for users)
+    match /creditTx/{txId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow write: if false; // Only server can write
+    }
+
+    // AI Cache (Read-only for users, written by Admin SDK/Cloud Functions)
+    match /aiCache/{cacheKey} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only server can write
+    }
+
+    // Syllabi (Public read, Admin write)
+    match /syllabi/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admin can write
+    }
+
+    // Topics (Public read, Admin write)
+    match /topics/{document=**} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only admin can write
+    }
+
+    // Study Plans
+    match /studyPlans/{planId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Notes
+    match /notes/{noteId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Flashcards
+    match /flashcards/{cardId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Quizzes
+    match /quizzes/{quizId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Quiz Attempts
+    match /quizAttempts/{attemptId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Mock Tests
+    match /mockTests/{testId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Mock Attempts
+    match /mockAttempts/{attemptId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Long Answers
+    match /longAnswers/{answerId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow delete: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Current Affairs
+    match /currentAffairs/{articleId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only server/admin can write
+    }
+
+    // Past Papers
+    match /pastPapers/{paperId} {
+      allow read: if isAuthenticated();
+      allow write: if false; // Only server/admin can write
+    }
+
+    // Progress
+    match /progress/{progressId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+
+    // Achievements
+    match /achievements/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.uid == userId;
+      allow update: if isOwner(userId) && request.resource.data.uid == userId;
+    }
+
+    // Weekly Digests
+    match /weeklyDigests/{digestId} {
+      allow read: if isAuthenticated() && resource.data.uid == request.auth.uid;
+      allow create: if isAuthenticated() && request.resource.data.uid == request.auth.uid;
+      allow update: if isAuthenticated() && resource.data.uid == request.auth.uid;
+    }
+  }
+}
